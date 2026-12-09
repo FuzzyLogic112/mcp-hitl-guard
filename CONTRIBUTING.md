@@ -33,7 +33,7 @@ We actively welcome community pull requests for the following self-contained ada
 
 1. **Replay Stores (`ReplayStore` implementations):**
    - Redis atomic `SET NX EX` replay store (`contrib/redis_store.py`)
-   - SQLite WAL local persistent replay store (`contrib/sqlite_store.py`)
+   - [x] SQLite WAL local persistent replay store (`contrib/sqlite_store.py`)
    - PostgreSQL `INSERT ... ON CONFLICT DO NOTHING` replay store (`contrib/postgres_store.py`)
    - Async `AsyncReplayStore` protocol & `asyncio.Lock` store
 2. **Policy Engines (`AccessPolicy` implementations):**
