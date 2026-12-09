@@ -38,9 +38,9 @@ class SQLiteReplayStore:
             check_same_thread=False,
         )
         with self._lock:
+            self._conn.execute(f"PRAGMA busy_timeout={int(busy_timeout_ms)};")
             self._conn.execute("PRAGMA journal_mode=WAL;")
             self._conn.execute("PRAGMA synchronous=NORMAL;")
-            self._conn.execute(f"PRAGMA busy_timeout={int(busy_timeout_ms)};")
             self._conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS redeemed_nonces (
