@@ -28,12 +28,13 @@ class SQLiteReplayStore:
         self._lock = threading.Lock()
         self._closed = False
 
-        if self._db_path != ":memory:" and not self._db_path.startswith("file:"):
+        is_uri = self._db_path.startswith("file:")
+        if self._db_path != ":memory:" and not is_uri:
             Path(self._db_path).parent.mkdir(parents=True, exist_ok=True)
 
         self._conn: sqlite3.Connection = sqlite3.connect(
             self._db_path,
-            timeout=busy_timeout_ms / 1000.0,
+            uri=is_uri,
             check_same_thread=False,
         )
         with self._lock:
@@ -59,17 +60,16 @@ class SQLiteReplayStore:
     def mark_used(self, nonce: str, expires_at: float) -> bool:
         """Record `nonce` until `expires_at`; return True if fresh or False if replayed."""
         now = self._clock()
-        with self._lock:
-            with self._conn:
-                self._conn.execute(
-                    "DELETE FROM redeemed_nonces WHERE expires_at <= ?",
-                    (now,),
-                )
-                cursor = self._conn.execute(
-                    "INSERT OR IGNORE INTO redeemed_nonces(nonce, expires_at) VALUES (?, ?)",
-                    (nonce, float(expires_at)),
-                )
-                return cursor.rowcount == 1
+        with self._lock, self._conn:
+            self._conn.execute(
+                "DELETE FROM redeemed_nonces WHERE expires_at <= ?",
+                (now,),
+            )
+            cursor = self._conn.execute(
+                "INSERT OR IGNORE INTO redeemed_nonces(nonce, expires_at) VALUES (?, ?)",
+                (nonce, float(expires_at)),
+            )
+            return cursor.rowcount == 1
 
     def close(self) -> None:
         """Close the underlying SQLite connection."""
