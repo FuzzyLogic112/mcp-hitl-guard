@@ -29,11 +29,10 @@ def test_sqlite_store_satisfies_protocol_and_rejects_replay(tmp_path: Path) -> N
 
 def test_sqlite_store_enables_wal_mode(tmp_path: Path) -> None:
     db_file = tmp_path / "wal.db"
-    with SQLiteReplayStore(db_file):
-        with closing(sqlite3.connect(db_file)) as conn:
-            row = conn.execute("PRAGMA journal_mode;").fetchone()
-            assert row is not None
-            assert str(row[0]).lower() == "wal"
+    with SQLiteReplayStore(db_file), closing(sqlite3.connect(db_file)) as conn:
+        row = conn.execute("PRAGMA journal_mode;").fetchone()
+        assert row is not None
+        assert str(row[0]).lower() == "wal"
 
 
 def test_sqlite_store_persists_across_instances(tmp_path: Path) -> None:
@@ -130,3 +129,10 @@ def test_sqlite_store_thread_safety(tmp_path: Path) -> None:
 def test_sqlite_store_rejects_negative_busy_timeout(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="busy_timeout_ms"):
         SQLiteReplayStore(tmp_path / "invalid.db", busy_timeout_ms=-1)
+
+
+def test_sqlite_store_mark_used_after_close_raises_programming_error(tmp_path: Path) -> None:
+    store = SQLiteReplayStore(tmp_path / "closed.db")
+    store.close()
+    with pytest.raises(sqlite3.ProgrammingError):
+        store.mark_used("after-close", 1_000.0)
