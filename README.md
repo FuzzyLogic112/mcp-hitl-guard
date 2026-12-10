@@ -108,7 +108,7 @@ payload = view.format_json("6204-2RS bearing", limit=5)
 | Threat | Mitigation in `mcp-hitl-guard` |
 | :--- | :--- |
 | **Argument tampering after approval** | Canonical JSON SHA-256 digest (`sha`) inside signed token payload (`PayloadMismatchError`) |
-| **Token replay across turns** | Single-use `jti` nonce tracked in `ReplayStore` (`ReplayDetectedError`; persistent `SQLiteReplayStore` in `mcp_hitl_guard.contrib`) |
+| **Token replay across turns** | Single-use `jti` nonce tracked in `ReplayStore` (`ReplayDetectedError`; persistent `SQLiteReplayStore` and `RedisReplayStore` in `mcp_hitl_guard.contrib`) |
 | **Cross-tenant / stale chat-memory drift** | `enforce_active_workspace()` blocks or pins `workspace_id` to active session scope (`WorkspaceMismatchError`) |
 | **Signing key rotation** | Zero-downtime verification across `secret` + `fallback_secrets` via `hmac.compare_digest` |
 | **CSV formula & control-char injection** | `SafeTabularView` & `sanitize_cell` neutralize formula prefixes, strip control bytes, and cap row/cell sizes |

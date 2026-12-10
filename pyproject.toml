@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-hitl-guard"
-version = "0.1.0"
+version = "0.2.0"
 description = "Stateless human-in-the-loop signed confirmation tokens, workspace scope guards, and untrusted tabular search primitives for Model Context Protocol (MCP) servers."
 readme = "README.md"
 license = "MIT"
