@@ -37,6 +37,9 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
+redis = [
+  "redis>=5.0.0",
+]
 dev = [
   "mypy>=1.11.0",
   "pytest>=8.0.0",
