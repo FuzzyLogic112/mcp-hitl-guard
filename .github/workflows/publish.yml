@@ -20,6 +20,8 @@ jobs:
           path: dist/
 
   publish:
+    # Enable by setting repository variable PYPI_PUBLISH=true after configuring the PyPI trusted publisher.
+    if: vars.PYPI_PUBLISH == 'true'
     needs: build
     runs-on: ubuntu-latest
     environment: pypi
