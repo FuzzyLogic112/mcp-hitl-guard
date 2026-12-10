@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import re
+import string
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
+# Escaping punctuation keeps cell text literal inside a Markdown table.
+_MARKDOWN_ESCAPES = str.maketrans({char: "\\" + char for char in string.punctuation})
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
@@ -107,3 +111,19 @@ class SafeTabularView:
             total_scanned=len(self._rows),
             truncated=truncated,
         )
+
+    def format_json(self, query: str, *, limit: int = 10) -> str:
+        """Serialize the bounded search result, including its columns and truncation flag."""
+        return json.dumps(asdict(self.search(query, limit=limit)), ensure_ascii=False)
+
+    def format_markdown(self, query: str, *, limit: int = 10) -> str:
+        """Render the selected columns and matching rows as a Markdown table."""
+        result = self.search(query, limit=limit)
+
+        def table_row(cells: Sequence[str]) -> str:
+            escaped = (" ".join(cell.splitlines()).translate(_MARKDOWN_ESCAPES) for cell in cells)
+            return "| " + " | ".join(escaped) + " |"
+
+        lines = [table_row(result.columns), "| " + " | ".join("---" for _ in result.columns) + " |"]
+        lines.extend(table_row([row[col] for col in result.columns]) for row in result.rows)
+        return "\n".join(lines)
